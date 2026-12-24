@@ -21,7 +21,9 @@
 - **Light and dark theme** — follows the system theme automatically via `AppThemeBinding`.
 - **Responsive layout** — tuned for desktop and mobile spacing via `OnIdiom`.
 
-## Installation (Windows)
+## Installation
+
+### Windows
 
 A ready-to-run, self-contained Windows installer is included in this repository:
 
@@ -29,12 +31,12 @@ A ready-to-run, self-contained Windows installer is included in this repository:
 
 The installer bundles the .NET runtime and Windows App SDK, so **no separate runtime or SDK installation is required**.
 
-### Requirements
+#### Requirements
 
 - Windows 10 version 1809 (build 17763) or later, or Windows 11 — 64-bit
 - No administrator rights needed (installs per-user)
 
-### Steps
+#### Steps
 
 1. Run **`Installer/MauiTodoApp-Setup.exe`**.
    > The installer is unsigned, so Windows SmartScreen may show a warning. Choose **More info → Run anyway** to continue.
@@ -43,7 +45,7 @@ The installer bundles the .NET runtime and Windows App SDK, so **no separate run
 3. Click **Install**. When it finishes, leave **Launch My Tasks** checked and click **Finish**.
 4. Launch the app anytime from the **Desktop** or **Start Menu** shortcut (**My Tasks**).
 
-### Uninstall
+#### Uninstall
 
 - Open **Settings → Apps → Installed apps → My Tasks → Uninstall**, or
 - Use **Uninstall My Tasks** in the Start Menu folder.
@@ -53,6 +55,36 @@ Your task database is kept on uninstall so you don't lose data. To reset the app
 ```text
 %LOCALAPPDATA%\User Name\com.companyname.mauitodoapp\Data\todo.db3
 ```
+
+### Android
+
+Build an APK first (see [Android build](#android-build)), then install it on a device or emulator:
+
+```powershell
+adb install -r .\bin\Debug\net11.0-android\com.companyname.mauitodoapp-Signed.apk
+```
+
+- **Physical device:** enable **Developer options → USB debugging**, connect via USB, and authorize the computer. You can also copy the APK to the device and open it (allow **Install unknown apps** for your file manager or browser).
+- **Emulator:** start an AVD from Android Studio or with `emulator -avd <name>`, wait for it to finish booting, then run the `adb install` command above.
+- **Deploy directly from source:** with a device or emulator running:
+  ```powershell
+  dotnet build -t:Run -f net11.0-android
+  ```
+- **Release packages:** `dotnet publish -f net11.0-android -c Release` produces signed `.apk` and `.aab` files under `bin\Release\net11.0-android\`. Sideload the `.apk`; upload the `.aab` to Google Play (an `.aab` cannot be installed directly with `adb`).
+
+### iOS
+
+> **Important:** Compiling, signing, and installing an `.ipa` requires **macOS with Xcode** (or a macOS CI runner such as GitHub Actions). Windows cannot build or install iOS apps locally.
+
+- **Simulator (on a Mac):**
+  ```bash
+  dotnet build -t:Run -f net11.0-ios
+  ```
+- **Device / signed `.ipa` (on a Mac):** configure an Apple Developer signing identity and provisioning profile, then publish:
+  ```bash
+  dotnet publish -f net11.0-ios -c Release -p:RuntimeIdentifier=ios-arm64
+  ```
+  Install the signed `.ipa` using Xcode (**Window → Devices and Simulators**), Apple Configurator, or distribute it through TestFlight / App Store Connect. Plain `.ipa` files cannot be installed from Windows.
 
 ## Usage
 
@@ -69,35 +101,82 @@ Your task database is kept on uninstall so you don't lose data. To reset the app
 ### Prerequisites
 
 - [.NET 11 SDK](https://dotnet.microsoft.com/)
-- .NET MAUI workloads
-  - Install via the Visual Studio Installer, or run:
-    ```powershell
-    dotnet workload install maui
-    ```
-- For Android builds: Android SDK / emulator or device.
-- For iOS builds: a Mac build host with Xcode (required by Apple tooling).
+- .NET MAUI workload (includes Android and iOS support):
+  ```powershell
+  dotnet workload install maui
+  ```
+  You can also install it through the Visual Studio Installer.
+- **Windows:** Windows 10 version 1809 (build 17763) or later, or Windows 11.
+- **Android:** Android SDK and **JDK 17 or later**. Android Studio is recommended because it installs the SDK, platform tools (`adb`), build-tools, emulator, and a compatible JDK. Set `ANDROID_HOME` (or `ANDROID_SDK_ROOT`) and `JAVA_HOME` if they are not detected automatically.
+- **iOS:** macOS with full **Xcode** and Xcode Command Line Tools (or a macOS CI runner); an Apple Developer signing identity and provisioning profile for device / `.ipa` builds.
 
-### Windows (primary target)
-
-```powershell
-dotnet build -f net11.0-windows10.0.19041.0 -v:m
-```
-
-Run the debug build:
+### Windows build
 
 ```powershell
-.\bin\Debug\net11.0-windows10.0.19041.0\win-x64\MauiTodoApp.exe
+dotnet build -f net11.0-windows10.0.19041.0
 ```
 
-### Other targets
+The compiled executable is:
+
+```text
+bin\Debug\net11.0-windows10.0.19041.0\win-x64\MauiTodoApp.exe
+```
+
+Run that executable directly, or install the app using **`Installer/MauiTodoApp-Setup.exe`** (see [Windows installation](#windows)).
+
+### Android build
+
+With the Android SDK and JDK configured and a device or emulator available:
 
 ```powershell
 dotnet build -f net11.0-android
+```
+
+The debug APK is written to:
+
+```text
+bin\Debug\net11.0-android\com.companyname.mauitodoapp-Signed.apk
+```
+
+Install it with `adb install -r <apk>`, or deploy/run directly:
+
+```powershell
+dotnet build -t:Run -f net11.0-android
+```
+
+Publish Release packages (a `.apk` and `.aab` are produced by default):
+
+```powershell
+dotnet publish -f net11.0-android -c Release
+```
+
+Outputs are under `bin\Release\net11.0-android\` (`*-Signed.apk` for sideloading, `*-Signed.aab` for Google Play). For release distribution, configure your own Android keystore.
+
+### iOS build
+
+> **Requires macOS with Xcode** (or a macOS CI runner such as GitHub Actions). The iOS workload cannot compile, sign, or produce an `.ipa` on Windows alone.
+
+On a Mac with Xcode installed:
+
+```bash
 dotnet build -f net11.0-ios
 ```
 
+Run in the iOS Simulator:
+
+```bash
+dotnet build -t:Run -f net11.0-ios
+```
+
+Produce a device `.ipa` (requires an Apple Developer account, signing certificate, and provisioning profile):
+
+```bash
+dotnet publish -f net11.0-ios -c Release -p:RuntimeIdentifier=ios-arm64
+```
+
+Signed `.ipa` packages can be installed through Xcode's **Devices and Simulators**, Apple Configurator, or TestFlight / App Store Connect. See [iOS installation](#ios) for installation details.
+
 > MacCatalyst is intentionally not targeted. Supported platforms are **Windows, Android, and iOS** only.
-> Android and iOS targets are configured in the project; the Windows target is the one verified in this repository.
 
 ### Rebuild the Windows installer
 
