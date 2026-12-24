@@ -1,0 +1,197 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (for example v1.0.0). Leave empty to use v1.0.<run_number>.'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build-windows:
+    name: Build Windows (x64)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Install MAUI Windows workload
+        run: dotnet workload install maui-windows
+
+      - name: Publish Windows app (self-contained)
+        run: >
+          dotnet publish MauiTodoApp.csproj
+          -f net11.0-windows10.0.19041.0
+          -c Release
+          -r win-x64
+          --self-contained true
+          -p:WindowsPackageType=None
+          -p:WindowsAppSDKSelfContained=true
+          -p:DebugType=None
+          -p:DebugSymbols=false
+          -o publish/windows
+
+      - name: Package Windows app
+        shell: pwsh
+        run: Compress-Archive -Path publish/windows/* -DestinationPath MauiTodoApp-Windows-x64.zip -CompressionLevel Optimal
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build
+          path: MauiTodoApp-Windows-x64.zip
+          if-no-files-found: error
+
+  build-android:
+    name: Build Android (APK)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Install MAUI Android workload
+        run: dotnet workload install maui-android
+
+      - name: Install Android SDK dependencies
+        run: >
+          dotnet build MauiTodoApp.csproj
+          -t:InstallAndroidDependencies
+          -f net11.0-android
+          -p:AndroidSdkDirectory="$ANDROID_HOME"
+          -p:JavaSdkDirectory="$JAVA_HOME"
+          -p:AcceptAndroidSDKLicenses=True
+
+      - name: Publish Android APK
+        run: dotnet publish MauiTodoApp.csproj -f net11.0-android -c Release -p:AndroidPackageFormat=apk
+
+      - name: Collect signed APK
+        run: |
+          APK=$(find bin/Release/net11.0-android -name '*-Signed.apk' -print -quit)
+          if [ -z "$APK" ]; then
+            echo "Signed APK not found. Build output:"
+            find bin/Release/net11.0-android -type f | head -50 || true
+            exit 1
+          fi
+          cp "$APK" MauiTodoApp-Android.apk
+          ls -lh MauiTodoApp-Android.apk
+
+      - name: Upload Android artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build
+          path: MauiTodoApp-Android.apk
+          if-no-files-found: error
+
+  build-ios:
+    name: Build iOS (Simulator, unsigned)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Install MAUI iOS workload
+        run: dotnet workload install maui-ios
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build iOS simulator app (unsigned)
+        run: |
+          RID=iossimulator-x64
+          if [ "$(uname -m)" = "arm64" ]; then
+            RID=iossimulator-arm64
+          fi
+          echo "Building for $RID"
+          dotnet build MauiTodoApp.csproj -f net11.0-ios -c Release -p:RuntimeIdentifier=$RID
+          APP=$(find bin/Release/net11.0-ios -name '*.app' -type d -print -quit)
+          if [ -z "$APP" ]; then
+            echo "iOS simulator .app bundle not found. Build output:"
+            find bin/Release/net11.0-ios -type f | head -50 || true
+            exit 1
+          fi
+          ditto -c -k --sequesterRsrc --keepParent "$APP" MauiTodoApp-iOS-Simulator.zip
+          ls -lh MauiTodoApp-iOS-Simulator.zip
+
+      - name: Note iOS signing requirement
+        run: |
+          {
+            echo "### iOS artifact"
+            echo "The release contains an unsigned iOS Simulator build (\`MauiTodoApp-iOS-Simulator.zip\`)."
+            echo "Compiling/installing a real-device \`.ipa\` requires an Apple Developer signing certificate and provisioning profile (configured via GitHub Secrets) and macOS with Xcode."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload iOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build
+          path: MauiTodoApp-iOS-Simulator.zip
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [build-windows, build-android, build-ios]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: "${{ github.ref_type == 'tag' && github.ref_name || github.event.inputs.tag || format('v1.0.{0}', github.run_number) }}"
+    steps:
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Verify release assets
+        run: |
+          ls -lh dist
+          test -f dist/MauiTodoApp-Windows-x64.zip
+          test -f dist/MauiTodoApp-Android.apk
+          test -f dist/MauiTodoApp-iOS-Simulator.zip
+
+      - name: Create GitHub Release and upload assets
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          target_commitish: ${{ github.sha }}
+          name: My Tasks ${{ env.RELEASE_TAG }}
+          generate_release_notes: true
+          files: |
+            dist/MauiTodoApp-Windows-x64.zip
+            dist/MauiTodoApp-Android.apk
+            dist/MauiTodoApp-iOS-Simulator.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
