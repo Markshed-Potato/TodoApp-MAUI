@@ -34,11 +34,11 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<!-- App Icon -->
-		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#512BD4" />
+		<!-- App Icon: TODO.png at the repo root is the app logo (2000x2000 PNG, #AC99EA background) -->
+		<MauiIcon Include="TODO.png" Link="Resources\AppIcon\todo.png" Color="#AC99EA" />
 
-		<!-- Splash Screen -->
-		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#512BD4" BaseSize="128,128" />
+		<!-- Splash Screen: same logo; background matches the image color so it blends -->
+		<MauiSplashScreen Include="TODO.png" Link="Resources\Splash\todo.png" Color="#AC99EA" BaseSize="128,128" />
 
 		<!-- Images -->
 		<MauiImage Include="Resources\Images\*" />
