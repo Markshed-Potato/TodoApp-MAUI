@@ -2,12 +2,12 @@
     x:Class="MauiTodoApp.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:MauiTodoApp"
     xmlns:views="clr-namespace:MauiTodoApp.Views"
-    Title="MauiTodoApp">
+    Title="My Tasks"
+    Shell.FlyoutBehavior="Disabled">
 
     <ShellContent
-        Title="Home"
+        Title="Tasks"
         ContentTemplate="{DataTemplate views:TodoPage}"
         Route="TodoPage" />
 
