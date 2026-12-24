@@ -70,7 +70,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       - name: Setup .NET 11
         uses: actions/setup-dotnet@v4
@@ -90,7 +90,7 @@ jobs:
           -p:AcceptAndroidSDKLicenses=True
 
       - name: Publish Android APK
-        run: dotnet publish MauiTodoApp.csproj -f net11.0-android -c Release -p:AndroidPackageFormat=apk
+        run: dotnet publish MauiTodoApp.csproj -f net11.0-android -c Release -p:AndroidPackageFormats=apk
 
       - name: Collect signed APK
         run: |
