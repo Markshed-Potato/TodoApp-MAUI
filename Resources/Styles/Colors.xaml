@@ -38,4 +38,22 @@
     <SolidColorBrush x:Key="Gray600Brush" Color="{StaticResource Gray600}"/>
     <SolidColorBrush x:Key="Gray900Brush" Color="{StaticResource Gray900}"/>
     <SolidColorBrush x:Key="Gray950Brush" Color="{StaticResource Gray950}"/>
+
+    <!-- App-specific semantic colors (paired by AppThemeBinding in Styles.xaml / views) -->
+    <Color x:Key="MutedTextLight">#6B7280</Color>
+    <Color x:Key="MutedTextDark">#9CA3AF</Color>
+    <Color x:Key="CardLight">#FFFFFF</Color>
+    <Color x:Key="CardDark">#26262B</Color>
+    <Color x:Key="CardBorderLight">#E5E7EB</Color>
+    <Color x:Key="CardBorderDark">#3A3A42</Color>
+    <Color x:Key="Danger">#DC2626</Color>
+    <Color x:Key="DangerDark">#F87171</Color>
+    <Color x:Key="DangerSoftLight">#FEE2E2</Color>
+    <Color x:Key="DangerSoftDark">#3B1D1D</Color>
+    <Color x:Key="AccentSoftLight">#EDE9FE</Color>
+    <Color x:Key="AccentSoftDark">#2E2545</Color>
+    <Color x:Key="AccentTextLight">#5B21B6</Color>
+    <Color x:Key="AccentTextDark">#C4B5FD</Color>
+    <Color x:Key="NeutralSoftLight">#F3F4F6</Color>
+    <Color x:Key="NeutralSoftDark">#303036</Color>
 </ResourceDictionary>
