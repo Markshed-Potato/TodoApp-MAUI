@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MauiTodoApp.ViewModels"
+             x:Class="MauiTodoApp.Views.TodoDetailPage"
+             x:DataType="vm:TodoDetailViewModel"
+             Shell.NavBarIsVisible="False"
+             Title="{Binding PageTitle}">
+
+    <Grid RowDefinitions="Auto,*"
+          RowSpacing="8"
+          Padding="{OnIdiom Phone='14,12,14,0', Tablet='24,16,24,0', Desktop='36,22,36,0'}">
+
+        <!-- Header -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <Label Text="{Binding PageTitle}"
+                   FontFamily="OpenSansSemibold"
+                   FontSize="28"
+                   VerticalOptions="Center"
+                   LineBreakMode="TailTruncation" />
+            <Button Grid.Column="1"
+                    Text="Cancel"
+                    Style="{StaticResource TextButton}"
+                    Command="{Binding CancelCommand}"
+                    VerticalOptions="Center" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="16" Padding="0,6,0,24">
+
+                <!-- Title -->
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Title" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource FieldBorder}" Padding="8,2">
+                        <Entry Placeholder="What needs to be done?"
+                               Text="{Binding Title}"
+                               ReturnType="Done"
+                               ClearButtonVisibility="WhileEditing"
+                               FontSize="15" />
+                    </Border>
+                    <Label Text="{Binding ErrorMessage}"
+                           IsVisible="{Binding HasError}"
+                           FontSize="12"
+                           TextColor="{AppThemeBinding Light={StaticResource Danger}, Dark={StaticResource DangerDark}}" />
+                </VerticalStackLayout>
+
+                <!-- Description -->
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Description" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource FieldBorder}" Padding="8,4">
+                        <Editor Placeholder="Add details (optional)"
+                                Text="{Binding Description}"
+                                AutoSize="TextChanges"
+                                MinimumHeightRequest="88"
+                                MaximumHeightRequest="180"
+                                FontSize="14" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Due date & time -->
+                <Border Style="{StaticResource CardBorder}" Padding="14">
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                <Label Text="Set due date &amp; time"
+                                       FontFamily="OpenSansSemibold"
+                                       FontSize="15" />
+                                <Label Text="Overdue tasks are highlighted in red"
+                                       Style="{StaticResource MutedLabel}"
+                                       FontSize="12" />
+                            </VerticalStackLayout>
+                            <Switch Grid.Column="1"
+                                    IsToggled="{Binding HasDueDate}"
+                                    VerticalOptions="Center" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10" IsVisible="{Binding HasDueDate}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Due date"
+                                       Style="{StaticResource FieldLabel}"
+                                       FontSize="12" />
+                                <Border Style="{StaticResource FieldBorder}">
+                                    <DatePicker Date="{Binding DueDate}"
+                                                Format="MMM d, yyyy"
+                                                FontSize="14" />
+                                </Border>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                <Label Text="Due time"
+                                       Style="{StaticResource FieldLabel}"
+                                       FontSize="12" />
+                                <Border Style="{StaticResource FieldBorder}">
+                                    <TimePicker Time="{Binding DueTime}"
+                                                Format="t"
+                                                FontSize="14" />
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Label Text="Turn the switch off to clear the due date and time."
+                               IsVisible="{Binding HasDueDate}"
+                               Style="{StaticResource MutedLabel}"
+                               FontSize="12" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Actions -->
+                <Button Text="{Binding SaveButtonText}"
+                        Style="{StaticResource PrimaryButton}"
+                        Command="{Binding SaveCommand}"
+                        Margin="0,4,0,0" />
+                <Button Text="Delete Task"
+                        IsVisible="{Binding IsEditMode}"
+                        Style="{StaticResource DangerOutlineButton}"
+                        Command="{Binding DeleteCommand}" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>
