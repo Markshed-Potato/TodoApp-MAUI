@@ -130,7 +130,7 @@ MauiTodoApp/
   You can also install it through the Visual Studio Installer.
 - **Windows:** Windows 10 version 1809 (build 17763) or later, or Windows 11.
 - **Android:** Android SDK and **JDK 21 or later**. Android Studio is recommended because it installs the SDK, platform tools (`adb`), build-tools, emulator, and a compatible JDK. Set `ANDROID_HOME` (or `ANDROID_SDK_ROOT`) and `JAVA_HOME` if they are not detected automatically.
-- **iOS:** macOS with full **Xcode** (Xcode 27.2 for the .NET 11 iOS workload) and Xcode Command Line Tools (or a macOS CI runner); an Apple Developer signing identity and provisioning profile for device / `.ipa` builds.
+- **iOS:** macOS with full **Xcode** (Xcode 27.3 for the .NET 11 iOS workload) and Xcode Command Line Tools (or a macOS CI runner); an Apple Developer signing identity and provisioning profile for device / `.ipa` builds.
 
 ### Windows build
 
@@ -182,7 +182,7 @@ adb install -r .\bin\Debug\net11.0-android\com.companyname.mauitodoapp-Signed.ap
 
 > **Requires macOS with Xcode** (or a macOS CI runner such as GitHub Actions). The iOS workload cannot compile, sign, or produce an `.ipa` on Windows alone.
 
-On a Mac with Xcode installed (select a matching Xcode with `sudo xcode-select -s /Applications/Xcode_27.2.app` if you have multiple versions):
+On a Mac with Xcode installed (select a matching Xcode with `sudo xcode-select -s /Applications/Xcode_27.3.app` if you have multiple versions):
 
 ```bash
 dotnet build -f net11.0-ios
