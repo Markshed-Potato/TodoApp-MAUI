@@ -122,8 +122,8 @@ jobs:
         with:
           dotnet-version: '11.0.x'
 
-      - name: Install MAUI iOS workload
-        run: dotnet workload install maui-ios
+      - name: Install MAUI workloads
+        run: dotnet workload install maui-ios maui-android
 
       - name: Show Xcode version
         run: xcodebuild -version
