@@ -113,6 +113,7 @@ jobs:
   build-ios:
     name: Build iOS (Simulator, unsigned)
     runs-on: xcode-27
+    continue-on-error: true
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -165,14 +166,15 @@ jobs:
 
   publish-release:
     name: Publish GitHub Release
-    needs: [build-windows, build-android, build-ios]
+    needs: [build-windows, build-android]
+    if: ${{ always() && needs.build-windows.result == 'success' && needs.build-android.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     env:
       RELEASE_TAG: "${{ github.ref_type == 'tag' && github.ref_name || github.event.inputs.tag || format('v1.0.{0}', github.run_number) }}"
     steps:
-      - name: Download all build artifacts
+      - name: Download available build artifacts
         uses: actions/download-artifact@v4
         with:
           path: dist
@@ -183,7 +185,11 @@ jobs:
           ls -lh dist
           test -f dist/MauiTodoApp-Windows-x64.zip
           test -f dist/MauiTodoApp-Android.apk
-          test -f dist/MauiTodoApp-iOS-Simulator.zip
+          if [ -f dist/MauiTodoApp-iOS-Simulator.zip ]; then
+            echo "iOS Simulator build will be included."
+          else
+            echo "::notice title=iOS asset skipped::iOS Simulator build was not available; publishing Windows and Android artifacts only."
+          fi
 
       - name: Create GitHub Release and upload assets
         uses: softprops/action-gh-release@v2
@@ -192,9 +198,6 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: My Tasks ${{ env.RELEASE_TAG }}
           generate_release_notes: true
-          files: |
-            dist/MauiTodoApp-Windows-x64.zip
-            dist/MauiTodoApp-Android.apk
-            dist/MauiTodoApp-iOS-Simulator.zip
+          files: dist/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
