@@ -129,7 +129,7 @@ MauiTodoApp/
   ```
   You can also install it through the Visual Studio Installer.
 - **Windows:** Windows 10 version 1809 (build 17763) or later, or Windows 11.
-- **Android:** Android SDK and **JDK 17 or later**. Android Studio is recommended because it installs the SDK, platform tools (`adb`), build-tools, emulator, and a compatible JDK. Set `ANDROID_HOME` (or `ANDROID_SDK_ROOT`) and `JAVA_HOME` if they are not detected automatically.
+- **Android:** Android SDK and **JDK 21 or later**. Android Studio is recommended because it installs the SDK, platform tools (`adb`), build-tools, emulator, and a compatible JDK. Set `ANDROID_HOME` (or `ANDROID_SDK_ROOT`) and `JAVA_HOME` if they are not detected automatically.
 - **iOS:** macOS with full **Xcode** and Xcode Command Line Tools (or a macOS CI runner); an Apple Developer signing identity and provisioning profile for device / `.ipa` builds.
 
 ### Windows build
