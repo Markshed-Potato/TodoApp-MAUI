@@ -34,7 +34,9 @@ Works on 64-bit Windows 10 (1809+) and Windows 11. The build is unsigned, so Sma
 
 **[Download iOS Simulator build](https://github.com/Markshed-Potato/TodoApp-MAUI/releases/latest/download/MauiTodoApp-iOS-Simulator.zip)**
 
-> **Apple signing required for iPhone:** the automated release is an **unsigned iOS Simulator build** and cannot be installed directly on a physical iPhone. Installing on a real device requires an Apple Developer signing certificate and provisioning profile (distributed via TestFlight/App Store or Xcode), configured with macOS/Xcode or GitHub Secrets. See [iOS build](#ios-build).
+> **Apple signing required for iPhone:** the automated iOS build is an **unsigned iOS Simulator build** and cannot be installed directly on a physical iPhone. Installing on a real device requires an Apple Developer signing certificate and provisioning profile (distributed via TestFlight/App Store or Xcode), configured with macOS/Xcode or GitHub Secrets. See [iOS build](#ios-build).
+>
+> The iOS Simulator asset is uploaded on a best-effort basis: the .NET 11 iOS workload requires **Xcode 27.3** and GitHub's `xcode-27` macOS runners can queue for a while. Windows and Android releases are published without waiting for the iOS job, so the iOS download appears only after that job completes successfully.
 
 ## Features
 
@@ -222,8 +224,9 @@ This publishes a self-contained Release build to `artifacts\publish\win-x64` and
 
 The [`.github/workflows/release.yml`](.github/workflows/release.yml) workflow builds all three platforms in parallel and publishes them to a GitHub Release:
 
-- Trigger by pushing a `v*` tag (for example `v1.0.0`) or running the **Release** workflow manually from the **Actions** tab.
-- Assets: `MauiTodoApp-Windows-x64.zip`, `MauiTodoApp-Android.apk`, and `MauiTodoApp-iOS-Simulator.zip`.
+- Trigger by pushing a `v*` tag (for example `v1.0.5`) or running the **Release** workflow manually from the **Actions** tab.
+- Required assets: `MauiTodoApp-Windows-x64.zip` and `MauiTodoApp-Android.apk`. The release is published as soon as those two builds succeed, even if the iOS job is still queued or fails.
+- Optional asset: `MauiTodoApp-iOS-Simulator.zip`, uploaded when the macOS `xcode-27` runner (Xcode 27.3) completes; the iOS job is marked `continue-on-error` and does not block the release.
 - The iOS asset is an unsigned Simulator build. A signed real-device `.ipa` requires an Apple Developer certificate and provisioning profile configured via GitHub Secrets plus a signing/publish step on macOS with Xcode.
 
 ## Repository
