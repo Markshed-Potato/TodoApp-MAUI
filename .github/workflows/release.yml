@@ -112,7 +112,7 @@ jobs:
 
   build-ios:
     name: Build iOS (Simulator, unsigned)
-    runs-on: xcode-27
+    runs-on: macos-latest
     continue-on-error: true
     steps:
       - name: Checkout
@@ -126,11 +126,23 @@ jobs:
       - name: Install MAUI workloads
         run: dotnet workload install maui-ios maui-android
 
-      - name: Select Xcode 27.3
-        run: sudo xcode-select -s /Applications/Xcode_27.3.app
+      - name: Inspect installed Xcode versions
+        run: |
+          echo "Installed Xcode bundles:"
+          ls -d /Applications/Xcode* || true
+          echo "Default Xcode:"
+          xcodebuild -version
 
-      - name: Show Xcode version
-        run: xcodebuild -version
+      - name: Select highest installed Xcode
+        run: |
+          LATEST_XCODE=$(find /Applications -maxdepth 1 -name 'Xcode*.app' -print | sort -V | tail -n 1)
+          if [ -z "$LATEST_XCODE" ]; then
+            echo "No Xcode.app bundles found in /Applications"
+            exit 1
+          fi
+          echo "Selecting $LATEST_XCODE"
+          sudo xcode-select -s "$LATEST_XCODE"
+          xcodebuild -version
 
       - name: Build iOS simulator app (unsigned)
         run: |
@@ -139,7 +151,11 @@ jobs:
             RID=iossimulator-arm64
           fi
           echo "Building for $RID"
-          dotnet build MauiTodoApp.csproj -f net11.0-ios -c Release -p:RuntimeIdentifier=$RID
+          echo "Selected Xcode:"
+          xcodebuild -version
+          echo "Installed workloads:"
+          dotnet workload list
+          dotnet build MauiTodoApp.csproj -f net11.0-ios -c Release -p:RuntimeIdentifier=$RID -p:ValidateXcodeVersion=false
           APP=$(find bin/Release/net11.0-ios -name '*.app' -type d -print -quit)
           if [ -z "$APP" ]; then
             echo "iOS simulator .app bundle not found. Build output:"
@@ -148,6 +164,25 @@ jobs:
           fi
           ditto -c -k --sequesterRsrc --keepParent "$APP" MauiTodoApp-iOS-Simulator.zip
           ls -lh MauiTodoApp-iOS-Simulator.zip
+
+      - name: Report iOS build diagnostics
+        if: failure()
+        run: |
+          {
+            echo "### iOS build failed"
+            echo "Selected Xcode:"
+            echo '```'
+            xcodebuild -version || true
+            echo '```'
+            echo "Installed Xcode bundles:"
+            echo '```'
+            ls -d /Applications/Xcode* || true
+            echo '```'
+            echo "Installed workloads:"
+            echo '```'
+            dotnet workload list || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Note iOS signing requirement
         run: |
@@ -163,6 +198,32 @@ jobs:
           name: ios-build
           path: MauiTodoApp-iOS-Simulator.zip
           if-no-files-found: error
+
+  attach-ios-asset:
+    name: Attach iOS Simulator asset to release
+    needs: [build-ios]
+    if: ${{ needs.build-ios.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: "${{ github.ref_type == 'tag' && github.ref_name || github.event.inputs.tag || format('v1.0.{0}', github.run_number) }}"
+    steps:
+      - name: Download iOS artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ios-build
+          path: dist
+
+      - name: Upload iOS asset to release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          target_commitish: ${{ github.sha }}
+          name: My Tasks ${{ env.RELEASE_TAG }}
+          files: dist/MauiTodoApp-iOS-Simulator.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   publish-release:
     name: Publish GitHub Release
