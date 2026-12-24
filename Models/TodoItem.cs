@@ -1,13 +1,96 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using System.Globalization;
+using SQLite;
 
-namespace MauiTodoApp.Models
+namespace MauiTodoApp.Models;
+
+[Table("TodoItems")]
+public class TodoItem
 {
-    public class TodoItem
+    [PrimaryKey, AutoIncrement]
+    public int Id { get; set; }
+
+    [NotNull]
+    public string Title { get; set; } = string.Empty;
+
+    public string Description { get; set; } = string.Empty;
+
+    public DateTime? DueDate { get; set; }
+
+    public TimeSpan? DueTime { get; set; }
+
+    public bool IsComplete { get; set; }
+
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+    // ---- Derived, UI-only values (never persisted) ----
+
+    [Ignore]
+    public bool HasDueDate => DueDate.HasValue;
+
+    [Ignore]
+    public bool HasDescription => !string.IsNullOrWhiteSpace(Description);
+
+    /// <summary>
+    /// Moment the task becomes overdue. When only a date is set (no time), the task
+    /// stays on time for the whole day and becomes overdue at the end of that day.
+    /// </summary>
+    [Ignore]
+    public DateTime? DueMoment => DueDate is { } date
+        ? date.Date + (DueTime ?? TimeSpan.FromDays(1) - TimeSpan.FromTicks(1))
+        : null;
+
+    [Ignore]
+    public bool IsOverdue => !IsComplete && DueMoment is { } due && due < DateTime.Now;
+
+    [Ignore]
+    public string DueStatusText
     {
-        public int Id{get; set;}
-        public string Title{get; set;} = string.Empty;
-        public bool IsCompleted{get; set;}
+        get
+        {
+            if (DueDate is not { } date)
+                return string.Empty;
+            if (IsComplete)
+                return "Completed";
+            if (IsOverdue)
+                return "Overdue";
+            if (date.Date == DateTime.Today)
+                return "Due today";
+            if (date.Date == DateTime.Today.AddDays(1))
+                return "Due tomorrow";
+            return "Upcoming";
+        }
     }
+
+    [Ignore]
+    public string DueScheduleText
+    {
+        get
+        {
+            if (DueDate is not { } date)
+                return string.Empty;
+
+            var today = DateTime.Today;
+            var includeDate = IsComplete || IsOverdue || (date.Date != today && date.Date != today.AddDays(1));
+
+            var parts = new List<string>();
+            if (includeDate)
+            {
+                parts.Add(date.Date == today ? "Today"
+                    : date.Date == today.AddDays(1) ? "Tomorrow"
+                    : date.Date == today.AddDays(-1) ? "Yesterday"
+                    : date.Year == today.Year ? date.ToString("MMM d", CultureInfo.CurrentCulture)
+                    : date.ToString("MMM d, yyyy", CultureInfo.CurrentCulture));
+            }
+
+            if (DueTime is { } time)
+                parts.Add(DateTime.Today.Add(time).ToString("t", CultureInfo.CurrentCulture));
+
+            return string.Join(" · ", parts);
+        }
+    }
+
+    [Ignore]
+    public string DueBadgeText => string.IsNullOrEmpty(DueScheduleText)
+        ? DueStatusText
+        : $"{DueStatusText} · {DueScheduleText}";
 }
