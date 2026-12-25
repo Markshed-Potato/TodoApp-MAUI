@@ -75,4 +75,12 @@
     <Color x:Key="NeutralSoftDark">#292833</Color>
     <Color x:Key="NeutralTextLight">#6E6A7C</Color>
     <Color x:Key="NeutralTextDark">#A7A3B8</Color>
+    <Color x:Key="WarningSoftLight">#FBF1DC</Color>
+    <Color x:Key="WarningSoftDark">#3A2E1C</Color>
+    <Color x:Key="WarningTextLight">#946200</Color>
+    <Color x:Key="WarningTextDark">#FFD38A</Color>
+    <Color x:Key="SuccessSoftLight">#E2F4E9</Color>
+    <Color x:Key="SuccessSoftDark">#1E3528</Color>
+    <Color x:Key="SuccessTextLight">#1F7A45</Color>
+    <Color x:Key="SuccessTextDark">#9BE0B6</Color>
 </ResourceDictionary>

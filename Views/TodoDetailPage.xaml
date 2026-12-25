@@ -17,7 +17,7 @@
             <Label Text="{Binding PageTitle}"
                    Style="{StaticResource PageTitle}"
                    LineBreakMode="TailTruncation" />
-            <Label Text="Set a title, optional notes, and an optional due date."
+            <Label Text="Set a title, priority, category, and optional due date."
                    Style="{StaticResource PageSubtitle}"
                    LineBreakMode="TailTruncation" />
         </VerticalStackLayout>
@@ -57,6 +57,95 @@
                                     AutoSize="TextChanges"
                                     MinimumHeightRequest="110"
                                     MaximumHeightRequest="200"
+                                    FontSize="14" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Priority -->
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Priority" Style="{StaticResource FieldLabel}" />
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                            <Border Style="{StaticResource SegmentChip}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SetPriorityCommand}" CommandParameter="Low" />
+                                </Border.GestureRecognizers>
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsLowPriority}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                                        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Label Text="Low"
+                                       FontFamily="OpenSansSemibold"
+                                       FontSize="13"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsLowPriority}" Value="True">
+                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource PrimaryDarkText}}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </Border>
+
+                            <Border Grid.Column="1" Style="{StaticResource SegmentChip}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SetPriorityCommand}" CommandParameter="Medium" />
+                                </Border.GestureRecognizers>
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsMediumPriority}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                                        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Label Text="Medium"
+                                       FontFamily="OpenSansSemibold"
+                                       FontSize="13"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsMediumPriority}" Value="True">
+                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource PrimaryDarkText}}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </Border>
+
+                            <Border Grid.Column="2" Style="{StaticResource SegmentChip}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SetPriorityCommand}" CommandParameter="High" />
+                                </Border.GestureRecognizers>
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsHighPriority}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                                        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Label Text="High"
+                                       FontFamily="OpenSansSemibold"
+                                       FontSize="13"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsHighPriority}" Value="True">
+                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource PrimaryDarkText}}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </Border>
+                        </Grid>
+                    </VerticalStackLayout>
+
+                    <!-- Category -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Category" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource FieldBorder}" Padding="10,0">
+                            <Picker Title="Choose a category"
+                                    ItemsSource="{Binding CategoryOptions}"
+                                    SelectedItem="{Binding Category, Mode=TwoWay}"
                                     FontSize="14" />
                         </Border>
                     </VerticalStackLayout>
