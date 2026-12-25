@@ -9,52 +9,72 @@
              Title="TO DO">
 
     <Grid RowDefinitions="Auto,Auto,*"
-          RowSpacing="14"
-          Padding="{OnIdiom Phone='16,14,16,0', Tablet='28,20,28,0', Desktop='40,24,40,0'}">
+          RowSpacing="16"
+          Padding="{OnIdiom Phone='16,14,16,0', Tablet='28,20,28,0', Desktop='40,26,40,0'}">
 
-        <!-- Header: title, summary, progress, add button -->
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="14">
-            <VerticalStackLayout Spacing="3" VerticalOptions="Center">
-                <Label Text="TO DO"
-                       Style="{StaticResource PageTitle}"
-                       LineBreakMode="TailTruncation" />
+        <!-- Header: title + add button, then summary and progress -->
+        <Grid Grid.Row="0"
+              ColumnDefinitions="*,Auto"
+              RowDefinitions="Auto,Auto"
+              ColumnSpacing="12"
+              RowSpacing="8">
+            <Label Grid.Row="0"
+                   Grid.Column="0"
+                   Text="TO DO"
+                   Style="{StaticResource PageTitle}"
+                   VerticalOptions="Center"
+                   LineBreakMode="TailTruncation" />
+
+            <Button Grid.Row="0"
+                    Grid.Column="1"
+                    Text="+ Add Task"
+                    Style="{StaticResource PrimaryButton}"
+                    Command="{Binding AddCommand}"
+                    Padding="18,10"
+                    MinimumHeightRequest="44"
+                    VerticalOptions="Center" />
+
+            <VerticalStackLayout Grid.Row="1"
+                                 Grid.ColumnSpan="2"
+                                 Spacing="7">
                 <Label Text="{Binding SummaryText}"
                        Style="{StaticResource PageSubtitle}"
                        LineBreakMode="TailTruncation" />
                 <ProgressBar Progress="{Binding CompletionProgress}"
                              HeightRequest="4"
-                             Margin="0,7,0,0"
+                             Margin="0"
                              HorizontalOptions="Fill"
                              BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceAltLight}, Dark={StaticResource SurfaceAltDark}}" />
             </VerticalStackLayout>
-
-            <Button Grid.Column="1"
-                    Text="+ Add Task"
-                    Style="{StaticResource PrimaryButton}"
-                    Command="{Binding AddCommand}"
-                    VerticalOptions="Center" />
         </Grid>
 
         <!-- Search, filters, category, and sort -->
         <VerticalStackLayout Grid.Row="1" Spacing="10">
             <!-- Live search bar -->
-            <Border Style="{StaticResource FieldBorder}" Padding="12,0">
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                    <Entry Placeholder="Search tasks, notes, or categories..."
+            <Border Style="{StaticResource FieldBorder}"
+                    HeightRequest="48"
+                    Padding="12,0">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                    <Path Data="M15.5,14h-0.79l-0.28,-0.27C15.41,12.59 16,11.11 16,9.5 16,5.91 13.09,3 9.5,3S3,5.91 3,9.5 5.91,16 9.5,16c1.61,0 3.09,-0.59 4.23,-1.57l0.27,0.28v0.79l5,4.99L20.49,19l-4.99,-5z M9.5,14C7.01,14 5,11.99 5,9.5S7.01,5 9.5,5 14,7.01 14,9.5 11.99,14 9.5,14z"
+                          Fill="{AppThemeBinding Light={StaticResource MutedTextLight}, Dark={StaticResource MutedTextDark}}"
+                          WidthRequest="18"
+                          HeightRequest="18"
+                          Aspect="Uniform"
+                          VerticalOptions="Center"
+                          HorizontalOptions="Center" />
+
+                    <Entry Grid.Column="1"
+                           Placeholder="Search tasks, notes, or categories..."
                            Text="{Binding SearchText, Mode=TwoWay}"
                            ClearButtonVisibility="Never"
                            ReturnType="Search"
                            FontSize="14" />
-                    <Button Grid.Column="1"
+
+                    <Button Grid.Column="2"
                             Text="✕"
                             IsVisible="{Binding HasSearchText}"
-                            Style="{StaticResource TextButton}"
+                            Style="{StaticResource ClearButton}"
                             Command="{Binding ClearSearchCommand}"
-                            Padding="6,0"
-                            MinimumWidthRequest="36"
-                            MinimumHeightRequest="36"
-                            HeightRequest="36"
-                            VerticalOptions="Center"
                             SemanticProperties.Description="Clear search" />
                 </Grid>
             </Border>
@@ -63,7 +83,8 @@
                         Wrap="Wrap"
                         Direction="Row"
                         AlignItems="Center"
-                        AlignContent="Start">
+                        AlignContent="Start"
+                        Margin="0,0,0,-4">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="vm:FilterChip">
                         <Border Style="{StaticResource FilterChip}" Margin="0,0,8,8">
@@ -94,27 +115,25 @@
                 </BindableLayout.ItemTemplate>
             </FlexLayout>
 
-            <Grid ColumnDefinitions="*,1.25*" ColumnSpacing="10">
+            <Grid ColumnDefinitions="*,1.15*" ColumnSpacing="10">
                 <VerticalStackLayout Spacing="4">
                     <Label Text="Category"
-                           Style="{StaticResource MutedLabel}"
-                           FontSize="12" />
-                    <Border Style="{StaticResource FieldBorder}" Padding="10,0">
-                        <Picker Title="All categories"
-                                ItemsSource="{Binding CategoryOptions}"
+                           Style="{StaticResource FieldCaption}" />
+                    <Border Style="{StaticResource CompactField}">
+                        <Picker ItemsSource="{Binding CategoryOptions}"
                                 SelectedItem="{Binding SelectedCategory, Mode=TwoWay}"
-                                FontSize="13" />
+                                SemanticProperties.Description="Category filter"
+                                Style="{StaticResource CompactPicker}" />
                     </Border>
                 </VerticalStackLayout>
 
                 <VerticalStackLayout Grid.Column="1" Spacing="4">
                     <Label Text="Sort by"
-                           Style="{StaticResource MutedLabel}"
-                           FontSize="12" />
-                    <Border Style="{StaticResource FieldBorder}" Padding="10,0">
+                           Style="{StaticResource FieldCaption}" />
+                    <Border Style="{StaticResource CompactField}">
                         <Picker ItemsSource="{Binding SortLabels}"
                                 SelectedIndex="{Binding SelectedSortIndex, Mode=TwoWay}"
-                                FontSize="13" />
+                                Style="{StaticResource CompactPicker}" />
                     </Border>
                 </VerticalStackLayout>
             </Grid>
@@ -130,17 +149,18 @@
                 </CollectionView.ItemsLayout>
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="models:TodoItem">
-                        <Border Style="{StaticResource CardBorder}" Padding="14,14,14,12">
+                        <Border Style="{StaticResource CardBorder}"
+                                Padding="{OnIdiom Phone='14,14,14,12', Desktop='18,16,18,14'}">
                             <Grid RowDefinitions="Auto,Auto"
                                   ColumnDefinitions="Auto,*"
                                   ColumnSpacing="12"
-                                  RowSpacing="8">
+                                  RowSpacing="10">
                                 <CheckBox Grid.Row="0"
                                           Grid.Column="0"
                                           IsChecked="{Binding IsComplete, Mode=OneWay}"
                                           CheckedChanged="OnTodoCheckedChanged"
                                           VerticalOptions="Start"
-                                          Margin="0,1,0,0" />
+                                          Margin="0,0,0,0" />
 
                                 <VerticalStackLayout Grid.Row="0"
                                                      Grid.Column="1"
@@ -165,7 +185,10 @@
                                            MaxLines="2"
                                            LineBreakMode="TailTruncation" />
 
-                                    <FlexLayout Direction="Row" Wrap="Wrap" AlignItems="Center" Margin="0,2,0,0">
+                                    <FlexLayout Direction="Row"
+                                                Wrap="Wrap"
+                                                AlignItems="Center"
+                                                Margin="0,3,0,-4">
                                         <!-- Priority badge -->
                                         <Border Style="{StaticResource PriorityBadge}" Margin="0,0,6,4">
                                             <Border.Triggers>
@@ -221,7 +244,7 @@
                                             </Border.Triggers>
                                             <Label Text="{Binding DueBadgeText}"
                                                    FontFamily="OpenSansSemibold"
-                                                   FontSize="12"
+                                                   FontSize="11"
                                                    TextColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}">
                                                 <Label.Triggers>
                                                     <DataTrigger TargetType="Label" Binding="{Binding IsOverdue}" Value="True">
@@ -262,23 +285,23 @@
                                  Spacing="10"
                                  Padding="24"
                                  MaximumWidthRequest="360">
-                <Border WidthRequest="72"
-                        HeightRequest="72"
+                <Border WidthRequest="68"
+                        HeightRequest="68"
                         StrokeThickness="0"
-                        StrokeShape="RoundRectangle 36"
+                        StrokeShape="RoundRectangle 34"
                         HorizontalOptions="Center"
                         BackgroundColor="{AppThemeBinding Light={StaticResource AccentSoftLight}, Dark={StaticResource AccentSoftDark}}">
                     <Label Text="✓"
-                           FontSize="30"
+                           FontSize="28"
                            HorizontalOptions="Center"
                            VerticalOptions="Center"
                            TextColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
                 </Border>
                 <Label Text="{Binding EmptyTitle}"
                        FontFamily="OpenSansSemibold"
-                       FontSize="19"
+                       FontSize="18"
                        HorizontalTextAlignment="Center"
-                       Margin="0,4,0,0" />
+                       Margin="0,6,0,0" />
                 <Label Text="{Binding EmptyMessage}"
                        Style="{StaticResource MutedLabel}"
                        HorizontalTextAlignment="Center" />
