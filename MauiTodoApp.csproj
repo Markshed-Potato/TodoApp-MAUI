@@ -15,7 +15,7 @@
 
 
 		<!-- Display name -->
-		<ApplicationTitle>MauiTodoApp</ApplicationTitle>
+		<ApplicationTitle>TO DO</ApplicationTitle>
 
 		<!-- App Identifier -->
 		<ApplicationId>com.companyname.mauitodoapp</ApplicationId>

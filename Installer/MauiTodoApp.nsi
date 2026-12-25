@@ -1,8 +1,8 @@
-; NSIS installer script for My Tasks (MauiTodoApp)
+; NSIS installer script for TO DO (MauiTodoApp)
 ; Build via Installer\build-installer.ps1 (publishes first, then runs makensis).
 
 Unicode true
-Name "My Tasks"
+Name "TO DO"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 ShowInstDetails show
@@ -15,14 +15,14 @@ ShowUninstDetails show
   !define OUTFILE "MauiTodoApp-Setup.exe"
 !endif
 
-!define APP_NAME "My Tasks"
+!define APP_NAME "TO DO"
 !define APP_EXE "MauiTodoApp.exe"
 !define APP_PUBLISHER "Markshed-Potato"
 !define APP_VERSION "1.0.0"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\MauiTodoApp"
 
 OutFile "${OUTFILE}"
-InstallDir "$LOCALAPPDATA\Programs\My Tasks"
+InstallDir "$LOCALAPPDATA\Programs\TO DO"
 InstallDirRegKey HKCU "Software\MauiTodoApp" "InstallDir"
 
 !include "MUI2.nsh"
@@ -44,7 +44,7 @@ InstallDirRegKey HKCU "Software\MauiTodoApp" "InstallDir"
 
 !insertmacro MUI_LANGUAGE "English"
 
-Section "My Tasks" SecMain
+Section "TO DO" SecMain
   SectionIn RO
 
   SetOutPath "$INSTDIR"
@@ -67,19 +67,19 @@ Section "My Tasks" SecMain
   WriteRegDWORD HKCU "${UNINSTALL_KEY}" "EstimatedSize" "$0"
 
   SetShellVarContext current
-  CreateDirectory "$SMPROGRAMS\My Tasks"
-  CreateShortcut "$SMPROGRAMS\My Tasks\My Tasks.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\todo.ico" 0
-  CreateShortcut "$SMPROGRAMS\My Tasks\Uninstall My Tasks.lnk" "$INSTDIR\Uninstall.exe"
-  CreateShortcut "$DESKTOP\My Tasks.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\todo.ico" 0
+  CreateDirectory "$SMPROGRAMS\TO DO"
+  CreateShortcut "$SMPROGRAMS\TO DO\TO DO.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\todo.ico" 0
+  CreateShortcut "$SMPROGRAMS\TO DO\Uninstall TO DO.lnk" "$INSTDIR\Uninstall.exe"
+  CreateShortcut "$DESKTOP\TO DO.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\todo.ico" 0
 SectionEnd
 
 Section "Uninstall"
   SetShellVarContext current
 
-  Delete "$DESKTOP\My Tasks.lnk"
-  Delete "$SMPROGRAMS\My Tasks\My Tasks.lnk"
-  Delete "$SMPROGRAMS\My Tasks\Uninstall My Tasks.lnk"
-  RMDir "$SMPROGRAMS\My Tasks"
+  Delete "$DESKTOP\TO DO.lnk"
+  Delete "$SMPROGRAMS\TO DO\TO DO.lnk"
+  Delete "$SMPROGRAMS\TO DO\Uninstall TO DO.lnk"
+  RMDir "$SMPROGRAMS\TO DO"
 
   DeleteRegKey HKCU "${UNINSTALL_KEY}"
   DeleteRegKey HKCU "Software\MauiTodoApp"

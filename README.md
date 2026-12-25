@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="TODO.png" alt="My Tasks logo" width="140" />
+  <img src="TODO.png" alt="TO DO logo" width="140" />
 </p>
 
-<h1 align="center">My Tasks — MAUI To-Do App</h1>
+<h1 align="center">TO DO — MAUI To-Do App</h1>
 
 <p align="center">
   A polished, cross-platform to-do app built with .NET 11 MAUI, MVVM, and local SQLite persistence for Windows, Android, and iOS.
@@ -208,7 +208,7 @@ Signed `.ipa` packages can be installed through Xcode's **Devices and Simulators
 
 ### Windows installer (optional)
 
-The prebuilt per-user installer is [`Installer/MauiTodoApp-Setup.exe`](Installer/MauiTodoApp-Setup.exe). It installs to `%LOCALAPPDATA%\Programs\My Tasks`, creates Desktop/Start Menu shortcuts, and needs no administrator rights. Uninstall via **Settings → Apps → Installed apps → My Tasks → Uninstall** or **Uninstall My Tasks** in the Start Menu folder.
+The prebuilt per-user installer is [`Installer/MauiTodoApp-Setup.exe`](Installer/MauiTodoApp-Setup.exe). It installs to `%LOCALAPPDATA%\Programs\TO DO`, creates Desktop/Start Menu shortcuts, and needs no administrator rights. Uninstall via **Settings → Apps → Installed apps → TO DO → Uninstall** or **Uninstall TO DO** in the Start Menu folder.
 
 The task database is kept on uninstall; delete `%LOCALAPPDATA%\User Name\com.companyname.mauitodoapp\Data\todo.db3` to reset it.
 

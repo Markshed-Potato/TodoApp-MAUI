@@ -11,7 +11,7 @@ public partial class App : Application
     {
         var window = new Window(new AppShell())
         {
-            Title = "My Tasks",
+            Title = "TO DO",
         };
 
 #if WINDOWS
