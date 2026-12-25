@@ -2,27 +2,28 @@
 
     <!-- Note: For Android please see also Platforms\Android\Resources\values\colors.xml -->
 
-    <Color x:Key="Primary">#512BD4</Color>
-    <Color x:Key="PrimaryDark">#ac99ea</Color>
-    <Color x:Key="PrimaryDarkText">#242424</Color>
-    <Color x:Key="Secondary">#DFD8F7</Color>
-    <Color x:Key="SecondaryDarkText">#9880e5</Color>
-    <Color x:Key="Tertiary">#2B0B98</Color>
+    <!-- Core brand palette (light + dark variants are applied through AppThemeBinding) -->
+    <Color x:Key="Primary">#6C5CE7</Color>
+    <Color x:Key="PrimaryDark">#B3A7FF</Color>
+    <Color x:Key="PrimaryDarkText">#1A1730</Color>
+    <Color x:Key="Secondary">#E8E4FF</Color>
+    <Color x:Key="SecondaryDarkText">#C7BEFF</Color>
+    <Color x:Key="Tertiary">#4338CA</Color>
 
-    <Color x:Key="White">White</Color>
-    <Color x:Key="Black">Black</Color>
+    <Color x:Key="White">#FFFFFF</Color>
+    <Color x:Key="Black">#14121C</Color>
     <Color x:Key="Magenta">#D600AA</Color>
     <Color x:Key="MidnightBlue">#190649</Color>
-    <Color x:Key="OffBlack">#1f1f1f</Color>
+    <Color x:Key="OffBlack">#14121C</Color>
 
-    <Color x:Key="Gray100">#E1E1E1</Color>
-    <Color x:Key="Gray200">#C8C8C8</Color>
-    <Color x:Key="Gray300">#ACACAC</Color>
-    <Color x:Key="Gray400">#919191</Color>
-    <Color x:Key="Gray500">#6E6E6E</Color>
-    <Color x:Key="Gray600">#404040</Color>
-    <Color x:Key="Gray900">#212121</Color>
-    <Color x:Key="Gray950">#141414</Color>
+    <Color x:Key="Gray100">#ECEAF4</Color>
+    <Color x:Key="Gray200">#D9D6E6</Color>
+    <Color x:Key="Gray300">#BDB9CE</Color>
+    <Color x:Key="Gray400">#9B96AE</Color>
+    <Color x:Key="Gray500">#7A758C</Color>
+    <Color x:Key="Gray600">#565168</Color>
+    <Color x:Key="Gray900">#242132</Color>
+    <Color x:Key="Gray950">#14121C</Color>
 
     <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}"/>
     <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource Secondary}"/>
@@ -39,21 +40,39 @@
     <SolidColorBrush x:Key="Gray900Brush" Color="{StaticResource Gray900}"/>
     <SolidColorBrush x:Key="Gray950Brush" Color="{StaticResource Gray950}"/>
 
-    <!-- App-specific semantic colors (paired by AppThemeBinding in Styles.xaml / views) -->
-    <Color x:Key="MutedTextLight">#6B7280</Color>
-    <Color x:Key="MutedTextDark">#9CA3AF</Color>
-    <Color x:Key="CardLight">#FFFFFF</Color>
-    <Color x:Key="CardDark">#26262B</Color>
-    <Color x:Key="CardBorderLight">#E5E7EB</Color>
-    <Color x:Key="CardBorderDark">#3A3A42</Color>
-    <Color x:Key="Danger">#DC2626</Color>
-    <Color x:Key="DangerDark">#F87171</Color>
-    <Color x:Key="DangerSoftLight">#FEE2E2</Color>
-    <Color x:Key="DangerSoftDark">#3B1D1D</Color>
-    <Color x:Key="AccentSoftLight">#EDE9FE</Color>
-    <Color x:Key="AccentSoftDark">#2E2545</Color>
-    <Color x:Key="AccentTextLight">#5B21B6</Color>
-    <Color x:Key="AccentTextDark">#C4B5FD</Color>
-    <Color x:Key="NeutralSoftLight">#F3F4F6</Color>
-    <Color x:Key="NeutralSoftDark">#303036</Color>
+    <!-- App semantic surfaces (soft off-white / dark slate, never pure #FFFFFF/#000000) -->
+    <Color x:Key="PageBackgroundLight">#F5F4FA</Color>
+    <Color x:Key="PageBackgroundDark">#121118</Color>
+    <Color x:Key="SurfaceLight">#FCFBFF</Color>
+    <Color x:Key="SurfaceDark">#1C1B24</Color>
+    <Color x:Key="SurfaceAltLight">#EFEDF7</Color>
+    <Color x:Key="SurfaceAltDark">#252430</Color>
+    <Color x:Key="BorderLight">#E2DFEE</Color>
+    <Color x:Key="BorderDark">#343242</Color>
+    <Color x:Key="TextPrimaryLight">#1D1B26</Color>
+    <Color x:Key="TextPrimaryDark">#F2F0FA</Color>
+
+    <!-- Legacy aliases kept for existing bindings -->
+    <Color x:Key="MutedTextLight">#6E6A7C</Color>
+    <Color x:Key="MutedTextDark">#A7A3B8</Color>
+    <Color x:Key="CardLight">#FCFBFF</Color>
+    <Color x:Key="CardDark">#1C1B24</Color>
+    <Color x:Key="CardBorderLight">#E2DFEE</Color>
+    <Color x:Key="CardBorderDark">#343242</Color>
+
+    <!-- Semantic accents: overdue (muted red), upcoming/due (soft indigo), completed (neutral) -->
+    <Color x:Key="Danger">#C84747</Color>
+    <Color x:Key="DangerDark">#FF8E8E</Color>
+    <Color x:Key="DangerTextLight">#A32F2F</Color>
+    <Color x:Key="DangerTextDark">#FFB4B4</Color>
+    <Color x:Key="DangerSoftLight">#FBE8E8</Color>
+    <Color x:Key="DangerSoftDark">#3A2226</Color>
+    <Color x:Key="AccentSoftLight">#ECE9FF</Color>
+    <Color x:Key="AccentSoftDark">#2A2545</Color>
+    <Color x:Key="AccentTextLight">#5446C8</Color>
+    <Color x:Key="AccentTextDark">#C9C0FF</Color>
+    <Color x:Key="NeutralSoftLight">#EFEEF4</Color>
+    <Color x:Key="NeutralSoftDark">#292833</Color>
+    <Color x:Key="NeutralTextLight">#6E6A7C</Color>
+    <Color x:Key="NeutralTextDark">#A7A3B8</Color>
 </ResourceDictionary>

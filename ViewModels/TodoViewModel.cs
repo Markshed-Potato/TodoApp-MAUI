@@ -62,6 +62,10 @@ public partial class TodoViewModel : ObservableObject
     [ObservableProperty]
     public partial string EmptyMessage { get; set; }
 
+    /// <summary>UI-only completion ratio (0..1) for the header progress bar.</summary>
+    [ObservableProperty]
+    public partial double CompletionProgress { get; set; }
+
     public async Task LoadAsync()
     {
         try
@@ -76,6 +80,7 @@ public partial class TodoViewModel : ObservableObject
             _allTodos.Clear();
             Todos.Clear();
             SummaryText = "Unable to load tasks";
+            CompletionProgress = 0;
             EmptyTitle = "Couldn't load tasks";
             EmptyMessage = $"Something went wrong while reading your tasks: {ex.Message}";
             IsEmpty = true;
@@ -166,6 +171,8 @@ public partial class TodoViewModel : ObservableObject
         var total = _allTodos.Count;
         var completed = _allTodos.Count(t => t.IsComplete);
         var active = total - completed;
+
+        CompletionProgress = total == 0 ? 0 : (double)completed / total;
 
         SummaryText = total == 0
             ? "No tasks yet"

@@ -6,22 +6,26 @@
              x:Class="MauiTodoApp.Views.TodoPage"
              x:DataType="vm:TodoViewModel"
              Shell.NavBarIsVisible="False"
-             Title="Tasks">
+             Title="TO DO">
 
     <Grid RowDefinitions="Auto,Auto,*"
           RowSpacing="14"
-          Padding="{OnIdiom Phone='14,12,14,0', Tablet='24,16,24,0', Desktop='36,22,36,0'}">
+          Padding="{OnIdiom Phone='16,14,16,0', Tablet='28,20,28,0', Desktop='40,24,40,0'}">
 
-        <!-- Header: title, summary, add button -->
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12">
-            <VerticalStackLayout Spacing="2" VerticalOptions="Center">
-                <Label Text="My Tasks"
-                       FontFamily="OpenSansSemibold"
-                       FontSize="28"
+        <!-- Header: title, summary, progress, add button -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="14">
+            <VerticalStackLayout Spacing="3" VerticalOptions="Center">
+                <Label Text="TO DO"
+                       Style="{StaticResource PageTitle}"
                        LineBreakMode="TailTruncation" />
                 <Label Text="{Binding SummaryText}"
-                       Style="{StaticResource MutedLabel}"
+                       Style="{StaticResource PageSubtitle}"
                        LineBreakMode="TailTruncation" />
+                <ProgressBar Progress="{Binding CompletionProgress}"
+                             HeightRequest="4"
+                             Margin="0,7,0,0"
+                             HorizontalOptions="Fill"
+                             BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceAltLight}, Dark={StaticResource SurfaceAltDark}}" />
             </VerticalStackLayout>
 
             <Button Grid.Column="1"
@@ -32,7 +36,7 @@
         </Grid>
 
         <!-- Filters + sort -->
-        <VerticalStackLayout Grid.Row="1" Spacing="10">
+        <VerticalStackLayout Grid.Row="1" Spacing="4">
             <FlexLayout BindableLayout.ItemsSource="{Binding Filters}"
                         Wrap="Wrap"
                         Direction="Row"
@@ -49,13 +53,14 @@
                             <Border.Triggers>
                                 <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
                                     <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                                    <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
                                 </DataTrigger>
                             </Border.Triggers>
                             <Label Text="{Binding Title}"
                                    FontFamily="OpenSansSemibold"
                                    FontSize="13"
                                    VerticalOptions="Center"
-                                   TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource Gray100}}">
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}">
                                 <Label.Triggers>
                                     <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
                                         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource PrimaryDarkText}}" />
@@ -67,35 +72,48 @@
                 </BindableLayout.ItemTemplate>
             </FlexLayout>
 
-            <HorizontalStackLayout Spacing="8">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                 <Label Text="Sort by"
                        Style="{StaticResource MutedLabel}"
                        VerticalOptions="Center" />
-                <Picker ItemsSource="{Binding SortLabels}"
-                        SelectedIndex="{Binding SelectedSortIndex}"
-                        WidthRequest="200"
-                        FontSize="13" />
-            </HorizontalStackLayout>
+                <Border Grid.Column="1"
+                        Style="{StaticResource FieldBorder}"
+                        HorizontalOptions="End"
+                        WidthRequest="210"
+                        Padding="10,0">
+                    <Picker ItemsSource="{Binding SortLabels}"
+                            SelectedIndex="{Binding SelectedSortIndex}"
+                            FontSize="13" />
+                </Border>
+            </Grid>
         </VerticalStackLayout>
 
         <!-- Task list + empty state -->
         <Grid Grid.Row="2">
             <CollectionView ItemsSource="{Binding Todos}"
                             SelectionMode="None"
-                            Margin="0,0,0,4">
+                            Margin="0,2,0,4">
                 <CollectionView.ItemsLayout>
-                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="12" />
                 </CollectionView.ItemsLayout>
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="models:TodoItem">
-                        <Border Style="{StaticResource CardBorder}" Padding="10,12">
-                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                                <CheckBox Grid.Column="0"
+                        <Border Style="{StaticResource CardBorder}" Padding="14,14,14,12">
+                            <Grid RowDefinitions="Auto,Auto"
+                                  ColumnDefinitions="Auto,*"
+                                  ColumnSpacing="12"
+                                  RowSpacing="8">
+                                <CheckBox Grid.Row="0"
+                                          Grid.Column="0"
                                           IsChecked="{Binding IsComplete, Mode=OneWay}"
                                           CheckedChanged="OnTodoCheckedChanged"
-                                          VerticalOptions="Center" />
+                                          VerticalOptions="Start"
+                                          Margin="0,1,0,0" />
 
-                                <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                <VerticalStackLayout Grid.Row="0"
+                                                     Grid.Column="1"
+                                                     Spacing="5"
+                                                     VerticalOptions="Center">
                                     <Label Text="{Binding Title}"
                                            FontFamily="OpenSansSemibold"
                                            FontSize="16"
@@ -116,11 +134,9 @@
                                            LineBreakMode="TailTruncation" />
 
                                     <Border IsVisible="{Binding HasDueDate}"
+                                            Style="{StaticResource DueBadge}"
                                             HorizontalOptions="Start"
-                                            Padding="9,4"
-                                            StrokeThickness="0"
-                                            StrokeShape="RoundRectangle 8"
-                                            BackgroundColor="{AppThemeBinding Light={StaticResource AccentSoftLight}, Dark={StaticResource AccentSoftDark}}">
+                                            Margin="0,2,0,0">
                                         <Border.Triggers>
                                             <DataTrigger TargetType="Border" Binding="{Binding IsOverdue}" Value="True">
                                                 <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource DangerSoftLight}, Dark={StaticResource DangerSoftDark}}" />
@@ -135,17 +151,20 @@
                                                TextColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}">
                                             <Label.Triggers>
                                                 <DataTrigger TargetType="Label" Binding="{Binding IsOverdue}" Value="True">
-                                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Danger}, Dark={StaticResource DangerDark}}" />
+                                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DangerTextLight}, Dark={StaticResource DangerTextDark}}" />
                                                 </DataTrigger>
                                                 <DataTrigger TargetType="Label" Binding="{Binding IsComplete}" Value="True">
-                                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MutedTextLight}, Dark={StaticResource MutedTextDark}}" />
+                                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource NeutralTextLight}, Dark={StaticResource NeutralTextDark}}" />
                                                 </DataTrigger>
                                             </Label.Triggers>
                                         </Label>
                                     </Border>
                                 </VerticalStackLayout>
 
-                                <HorizontalStackLayout Grid.Column="2" VerticalOptions="Center">
+                                <HorizontalStackLayout Grid.Row="1"
+                                                       Grid.Column="1"
+                                                       HorizontalOptions="End"
+                                                       Spacing="8">
                                     <Button Text="Edit"
                                             Style="{StaticResource CardActionButton}"
                                             Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TodoViewModel}}, Path=EditCommand}"
@@ -165,26 +184,26 @@
             <VerticalStackLayout IsVisible="{Binding IsEmpty}"
                                  VerticalOptions="Center"
                                  HorizontalOptions="Center"
-                                 Spacing="8"
+                                 Spacing="10"
                                  Padding="24"
                                  MaximumWidthRequest="360">
-                <Border WidthRequest="64"
-                        HeightRequest="64"
+                <Border WidthRequest="72"
+                        HeightRequest="72"
                         StrokeThickness="0"
-                        StrokeShape="RoundRectangle 32"
+                        StrokeShape="RoundRectangle 36"
                         HorizontalOptions="Center"
                         BackgroundColor="{AppThemeBinding Light={StaticResource AccentSoftLight}, Dark={StaticResource AccentSoftDark}}">
                     <Label Text="✓"
-                           FontSize="28"
+                           FontSize="30"
                            HorizontalOptions="Center"
                            VerticalOptions="Center"
                            TextColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
                 </Border>
                 <Label Text="{Binding EmptyTitle}"
                        FontFamily="OpenSansSemibold"
-                       FontSize="18"
+                       FontSize="19"
                        HorizontalTextAlignment="Center"
-                       Margin="0,6,0,0" />
+                       Margin="0,4,0,0" />
                 <Label Text="{Binding EmptyMessage}"
                        Style="{StaticResource MutedLabel}"
                        HorizontalTextAlignment="Center" />

@@ -7,113 +7,126 @@
              Shell.NavBarIsVisible="False"
              Title="{Binding PageTitle}">
 
-    <Grid RowDefinitions="Auto,*"
-          RowSpacing="8"
-          Padding="{OnIdiom Phone='14,12,14,0', Tablet='24,16,24,0', Desktop='36,22,36,0'}">
+    <Grid x:Name="RootGrid"
+          RowDefinitions="Auto,*"
+          RowSpacing="12"
+          Padding="{OnIdiom Phone='16,14,16,0', Tablet='28,20,28,0', Desktop='40,24,40,0'}">
 
         <!-- Header -->
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <VerticalStackLayout Grid.Row="0" Spacing="2">
             <Label Text="{Binding PageTitle}"
-                   FontFamily="OpenSansSemibold"
-                   FontSize="28"
-                   VerticalOptions="Center"
+                   Style="{StaticResource PageTitle}"
                    LineBreakMode="TailTruncation" />
-            <Button Grid.Column="1"
-                    Text="Cancel"
-                    Style="{StaticResource TextButton}"
-                    Command="{Binding CancelCommand}"
-                    VerticalOptions="Center" />
-        </Grid>
+            <Label Text="Set a title, optional notes, and an optional due date."
+                   Style="{StaticResource PageSubtitle}"
+                   LineBreakMode="TailTruncation" />
+        </VerticalStackLayout>
 
         <ScrollView Grid.Row="1">
-            <VerticalStackLayout Spacing="16" Padding="0,6,0,24">
+            <Border x:Name="DetailFormCard"
+                    Style="{StaticResource FormCard}"
+                    HorizontalOptions="Center"
+                    MaximumWidthRequest="680"
+                    VerticalOptions="Start"
+                    Padding="{OnIdiom Phone='16', Tablet='20', Desktop='24'}">
+                <VerticalStackLayout Spacing="18">
 
-                <!-- Title -->
-                <VerticalStackLayout Spacing="6">
-                    <Label Text="Title" Style="{StaticResource FieldLabel}" />
-                    <Border Style="{StaticResource FieldBorder}" Padding="8,2">
-                        <Entry Placeholder="What needs to be done?"
-                               Text="{Binding Title}"
-                               ReturnType="Done"
-                               ClearButtonVisibility="WhileEditing"
-                               FontSize="15" />
-                    </Border>
-                    <Label Text="{Binding ErrorMessage}"
-                           IsVisible="{Binding HasError}"
-                           FontSize="12"
-                           TextColor="{AppThemeBinding Light={StaticResource Danger}, Dark={StaticResource DangerDark}}" />
-                </VerticalStackLayout>
-
-                <!-- Description -->
-                <VerticalStackLayout Spacing="6">
-                    <Label Text="Description" Style="{StaticResource FieldLabel}" />
-                    <Border Style="{StaticResource FieldBorder}" Padding="8,4">
-                        <Editor Placeholder="Add details (optional)"
-                                Text="{Binding Description}"
-                                AutoSize="TextChanges"
-                                MinimumHeightRequest="88"
-                                MaximumHeightRequest="180"
-                                FontSize="14" />
-                    </Border>
-                </VerticalStackLayout>
-
-                <!-- Due date & time -->
-                <Border Style="{StaticResource CardBorder}" Padding="14">
-                    <VerticalStackLayout Spacing="12">
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                            <VerticalStackLayout Spacing="2" VerticalOptions="Center">
-                                <Label Text="Set due date &amp; time"
-                                       FontFamily="OpenSansSemibold"
-                                       FontSize="15" />
-                                <Label Text="Overdue tasks are highlighted in red"
-                                       Style="{StaticResource MutedLabel}"
-                                       FontSize="12" />
-                            </VerticalStackLayout>
-                            <Switch Grid.Column="1"
-                                    IsToggled="{Binding HasDueDate}"
-                                    VerticalOptions="Center" />
-                        </Grid>
-
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10" IsVisible="{Binding HasDueDate}">
-                            <VerticalStackLayout Spacing="4">
-                                <Label Text="Due date"
-                                       Style="{StaticResource FieldLabel}"
-                                       FontSize="12" />
-                                <Border Style="{StaticResource FieldBorder}">
-                                    <DatePicker Date="{Binding DueDate}"
-                                                Format="MMM d, yyyy"
-                                                FontSize="14" />
-                                </Border>
-                            </VerticalStackLayout>
-                            <VerticalStackLayout Grid.Column="1" Spacing="4">
-                                <Label Text="Due time"
-                                       Style="{StaticResource FieldLabel}"
-                                       FontSize="12" />
-                                <Border Style="{StaticResource FieldBorder}">
-                                    <TimePicker Time="{Binding DueTime}"
-                                                Format="t"
-                                                FontSize="14" />
-                                </Border>
-                            </VerticalStackLayout>
-                        </Grid>
-
-                        <Label Text="Turn the switch off to clear the due date and time."
-                               IsVisible="{Binding HasDueDate}"
-                               Style="{StaticResource MutedLabel}"
-                               FontSize="12" />
+                    <!-- Title -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Title" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource FieldBorder}" Padding="10,0">
+                            <Entry Placeholder="What needs to be done?"
+                                   Text="{Binding Title}"
+                                   ReturnType="Done"
+                                   ClearButtonVisibility="WhileEditing"
+                                   FontSize="15" />
+                        </Border>
+                        <Label Text="{Binding ErrorMessage}"
+                               IsVisible="{Binding HasError}"
+                               FontSize="12"
+                               Margin="0,2,0,0"
+                               TextColor="{AppThemeBinding Light={StaticResource DangerTextLight}, Dark={StaticResource DangerTextDark}}" />
                     </VerticalStackLayout>
-                </Border>
 
-                <!-- Actions -->
-                <Button Text="{Binding SaveButtonText}"
-                        Style="{StaticResource PrimaryButton}"
-                        Command="{Binding SaveCommand}"
-                        Margin="0,4,0,0" />
-                <Button Text="Delete Task"
-                        IsVisible="{Binding IsEditMode}"
-                        Style="{StaticResource DangerOutlineButton}"
-                        Command="{Binding DeleteCommand}" />
-            </VerticalStackLayout>
+                    <!-- Description -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Description" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource FieldBorder}" Padding="10,4">
+                            <Editor Placeholder="Add details (optional)"
+                                    Text="{Binding Description}"
+                                    AutoSize="TextChanges"
+                                    MinimumHeightRequest="110"
+                                    MaximumHeightRequest="200"
+                                    FontSize="14" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Due date & time -->
+                    <Border Style="{StaticResource PanelBorder}">
+                        <VerticalStackLayout Spacing="12">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                    <Label Text="Due date &amp; time" Style="{StaticResource SectionTitle}" />
+                                    <Label Text="Optional — overdue tasks are highlighted in red."
+                                           Style="{StaticResource MutedLabel}"
+                                           FontSize="12" />
+                                </VerticalStackLayout>
+                                <Switch Grid.Column="1"
+                                        IsToggled="{Binding HasDueDate}"
+                                        VerticalOptions="Center" />
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" IsVisible="{Binding HasDueDate}">
+                                <VerticalStackLayout Spacing="5">
+                                    <Label Text="Due date"
+                                           Style="{StaticResource FieldLabel}"
+                                           FontSize="12" />
+                                    <Border Style="{StaticResource FieldBorder}" Padding="10,0">
+                                        <DatePicker Date="{Binding DueDate}"
+                                                    Format="MMM d, yyyy"
+                                                    FontSize="14"
+                                                    HorizontalOptions="Fill" />
+                                    </Border>
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" Spacing="5">
+                                    <Label Text="Due time"
+                                           Style="{StaticResource FieldLabel}"
+                                           FontSize="12" />
+                                    <Border Style="{StaticResource FieldBorder}" Padding="10,0">
+                                        <TimePicker Time="{Binding DueTime}"
+                                                    Format="t"
+                                                    FontSize="14"
+                                                    HorizontalOptions="Fill" />
+                                    </Border>
+                                </VerticalStackLayout>
+                            </Grid>
+
+                            <Label Text="Turn the switch off to clear the due date and time."
+                                   IsVisible="{Binding HasDueDate}"
+                                   Style="{StaticResource MutedLabel}"
+                                   FontSize="12" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Actions -->
+                    <VerticalStackLayout Spacing="10" Margin="0,2,0,0">
+                        <Button Text="{Binding SaveButtonText}"
+                                Style="{StaticResource PrimaryButton}"
+                                Command="{Binding SaveCommand}" />
+                        <HorizontalStackLayout HorizontalOptions="Center" Spacing="10">
+                            <Button Text="Cancel"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Command="{Binding CancelCommand}"
+                                    MinimumWidthRequest="136" />
+                            <Button Text="Delete Task"
+                                    IsVisible="{Binding IsEditMode}"
+                                    Style="{StaticResource DangerOutlineButton}"
+                                    Command="{Binding DeleteCommand}"
+                                    MinimumWidthRequest="136" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
         </ScrollView>
     </Grid>
 </ContentPage>
