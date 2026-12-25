@@ -37,6 +37,16 @@ public class DatabaseService
                 return;
 
             await _connection.CreateTableAsync<TodoItem>();
+
+            // Existing rows get NULL for newly added columns; normalize them to the
+            // safe defaults so they bind cleanly and appear as Medium / General.
+            await _connection.ExecuteAsync(
+                "UPDATE TodoItems SET Priority = ? WHERE Priority IS NULL",
+                (int)TodoPriority.Medium);
+            await _connection.ExecuteAsync(
+                "UPDATE TodoItems SET Category = ? WHERE Category IS NULL OR TRIM(Category) = ''",
+                "General");
+
             _initialized = true;
         }
         finally

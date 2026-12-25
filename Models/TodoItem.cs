@@ -3,6 +3,14 @@ using SQLite;
 
 namespace MauiTodoApp.Models;
 
+/// <summary>Task priority. Numeric values are persisted directly by SQLite.</summary>
+public enum TodoPriority
+{
+    Low = 0,
+    Medium = 1,
+    High = 2,
+}
+
 [Table("TodoItems")]
 public class TodoItem
 {
@@ -22,6 +30,10 @@ public class TodoItem
 
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 
+    public TodoPriority Priority { get; set; } = TodoPriority.Medium;
+
+    public string Category { get; set; } = "General";
+
     // ---- Derived, UI-only values (never persisted) ----
 
     [Ignore]
@@ -29,6 +41,29 @@ public class TodoItem
 
     [Ignore]
     public bool HasDescription => !string.IsNullOrWhiteSpace(Description);
+
+    [Ignore]
+    public bool HasCategory => !string.IsNullOrWhiteSpace(Category);
+
+    [Ignore]
+    public string CategoryText => HasCategory ? $"#{Category.Trim()}" : string.Empty;
+
+    [Ignore]
+    public bool IsHighPriority => Priority == TodoPriority.High;
+
+    [Ignore]
+    public bool IsMediumPriority => Priority == TodoPriority.Medium;
+
+    [Ignore]
+    public bool IsLowPriority => Priority == TodoPriority.Low;
+
+    [Ignore]
+    public string PriorityText => Priority switch
+    {
+        TodoPriority.High => "High",
+        TodoPriority.Low => "Low",
+        _ => "Medium",
+    };
 
     /// <summary>
     /// Moment the task becomes overdue. When only a date is set (no time), the task
