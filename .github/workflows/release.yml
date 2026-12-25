@@ -157,7 +157,7 @@ jobs:
           xcodebuild -version
           echo "Installed workloads:"
           dotnet workload list
-          dotnet build MauiTodoApp.csproj -f net11.0-ios -c Release -p:RuntimeIdentifier=$RID -p:ValidateXcodeVersion=false
+          dotnet build MauiTodoApp.csproj -f net11.0-ios -c Release -p:RuntimeIdentifier=$RID -p:ValidateXcodeVersion=false -p:MtouchLink=SdkOnly
           APP=$(find bin/Release/net11.0-ios -name '*.app' -type d -print -quit)
           if [ -z "$APP" ]; then
             echo "iOS simulator .app bundle not found. Build output:"
