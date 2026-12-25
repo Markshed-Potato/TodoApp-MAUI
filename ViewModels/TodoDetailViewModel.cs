@@ -23,6 +23,8 @@ public partial class TodoDetailViewModel : ObservableObject, IQueryAttributable
         _dialogs = dialogs;
         Title = string.Empty;
         Description = string.Empty;
+        Priority = TodoPriority.Medium;
+        Category = "General";
         ErrorMessage = string.Empty;
     }
 
@@ -41,6 +43,43 @@ public partial class TodoDetailViewModel : ObservableObject, IQueryAttributable
 
     [ObservableProperty]
     public partial bool HasDueDate { get; set; }
+
+    [ObservableProperty]
+    public partial TodoPriority Priority { get; set; }
+
+    [ObservableProperty]
+    public partial string Category { get; set; }
+
+    public string[] CategoryOptions { get; private set; } = ["General", "School", "Work", "Personal"];
+
+    public bool IsLowPriority => Priority == TodoPriority.Low;
+
+    public bool IsMediumPriority => Priority == TodoPriority.Medium;
+
+    public bool IsHighPriority => Priority == TodoPriority.High;
+
+    partial void OnPriorityChanged(TodoPriority value)
+    {
+        OnPropertyChanged(nameof(IsLowPriority));
+        OnPropertyChanged(nameof(IsMediumPriority));
+        OnPropertyChanged(nameof(IsHighPriority));
+    }
+
+    partial void OnCategoryChanged(string value)
+    {
+        // The Picker can briefly push null while its ItemsSource is being rebound.
+        if (!_isLoading && string.IsNullOrWhiteSpace(value) && CategoryOptions.Length > 0)
+            Category = CategoryOptions[0];
+    }
+
+    [RelayCommand]
+    private void SetPriority(string? priority) =>
+        Priority = priority?.Trim().ToLowerInvariant() switch
+        {
+            "low" => TodoPriority.Low,
+            "high" => TodoPriority.High,
+            _ => TodoPriority.Medium,
+        };
 
     [ObservableProperty]
     public partial bool IsEditMode { get; set; }
@@ -103,6 +142,18 @@ public partial class TodoDetailViewModel : ObservableObject, IQueryAttributable
             _existingTodo = todo;
             Title = todo.Title;
             Description = todo.Description;
+            Priority = todo.Priority is TodoPriority.Low or TodoPriority.Medium or TodoPriority.High
+                ? todo.Priority
+                : TodoPriority.Medium;
+
+            var category = string.IsNullOrWhiteSpace(todo.Category) ? "General" : todo.Category.Trim();
+            if (!CategoryOptions.Contains(category, StringComparer.OrdinalIgnoreCase))
+            {
+                CategoryOptions = [.. CategoryOptions, category];
+                OnPropertyChanged(nameof(CategoryOptions));
+            }
+            Category = CategoryOptions.First(option => string.Equals(option, category, StringComparison.OrdinalIgnoreCase));
+
             // Set the toggle first so its change handler supplies defaults, then overwrite
             // with the stored values (DueTime intentionally stays null for date-only tasks).
             HasDueDate = todo.DueDate.HasValue;
@@ -147,6 +198,11 @@ public partial class TodoDetailViewModel : ObservableObject, IQueryAttributable
             todo.Description = (Description ?? string.Empty).Trim();
             todo.DueDate = HasDueDate ? (DueDate ?? DateTime.Today).Date : null;
             todo.DueTime = HasDueDate ? DueTime : null;
+            todo.Priority = Priority is TodoPriority.Low or TodoPriority.Medium or TodoPriority.High
+                ? Priority
+                : TodoPriority.Medium;
+            var category = (Category ?? string.Empty).Trim();
+            todo.Category = string.IsNullOrEmpty(category) ? "General" : category;
 
             await _database.SaveTodoAsync(todo);
             await Shell.Current.GoToAsync("..");

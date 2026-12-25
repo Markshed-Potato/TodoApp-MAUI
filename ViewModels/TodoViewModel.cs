@@ -31,6 +31,9 @@ public partial class TodoViewModel : ObservableObject
         ];
         Filters[0].IsSelected = true;
 
+        SearchText = string.Empty;
+        SelectedCategory = "All";
+        SelectedSortIndex = 0;
         SummaryText = "Loading…";
         EmptyTitle = "No tasks yet";
         EmptyMessage = "Tap '+ Add Task' to create your first task.";
@@ -41,15 +44,25 @@ public partial class TodoViewModel : ObservableObject
     // Concrete array types keep collection expressions WinRT/AOT friendly (no CsWinRT1032).
     public FilterChip[] Filters { get; }
 
-    public string[] SortLabels { get; } = ["Due date (soonest)", "Newest created"];
+    public string[] SortLabels { get; } = ["Due date (soonest)", "Newest created", "Priority (High first)"];
+
+    public string[] CategoryOptions { get; private set; } = ["All", "General", "School", "Work", "Personal"];
 
     [ObservableProperty]
     public partial string SummaryText { get; set; }
 
     [ObservableProperty]
+    public partial string SearchText { get; set; }
+
+    public bool HasSearchText => !string.IsNullOrEmpty(SearchText);
+
+    [ObservableProperty]
+    public partial string SelectedCategory { get; set; }
+
+    [ObservableProperty]
     public partial TodoFilter SelectedFilter { get; set; }
 
-    /// <summary>0 = due date/time ascending, 1 = createdAt descending. Bound to the sort Picker.</summary>
+    /// <summary>0 = due date/time ascending, 1 = createdAt descending, 2 = priority high first.</summary>
     [ObservableProperty]
     public partial int SelectedSortIndex { get; set; }
 
@@ -90,11 +103,35 @@ public partial class TodoViewModel : ObservableObject
     partial void OnSelectedSortIndexChanged(int value)
     {
         // The Picker can transiently push -1 while its ItemsSource is being bound.
-        if (value < 0)
+        if (value < 0 || _isApplyingView)
             return;
 
         ApplyView();
     }
+
+    partial void OnSearchTextChanged(string value)
+    {
+        OnPropertyChanged(nameof(HasSearchText));
+        if (!_isApplyingView)
+            ApplyView();
+    }
+
+    partial void OnSelectedCategoryChanged(string value)
+    {
+        if (_isApplyingView)
+            return;
+
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            SelectedCategory = "All";
+            return;
+        }
+
+        ApplyView();
+    }
+
+    [RelayCommand]
+    private void ClearSearch() => SearchText = string.Empty;
 
     [RelayCommand]
     private void SelectFilter(TodoFilter filter)
@@ -168,52 +205,124 @@ public partial class TodoViewModel : ObservableObject
 
     private void ApplyView()
     {
-        var total = _allTodos.Count;
-        var completed = _allTodos.Count(t => t.IsComplete);
-        var active = total - completed;
-
-        CompletionProgress = total == 0 ? 0 : (double)completed / total;
-
-        SummaryText = total == 0
-            ? "No tasks yet"
-            : active == 0
-                ? (total == 1 ? "1 task · all done" : $"{total} tasks · all done")
-                : $"{active} task{(active == 1 ? string.Empty : "s")} remaining · {completed} completed";
-
-        IEnumerable<TodoItem> query = _allTodos;
-        query = SelectedFilter switch
+        _isApplyingView = true;
+        try
         {
-            TodoFilter.Active => query.Where(t => !t.IsComplete),
-            TodoFilter.Completed => query.Where(t => t.IsComplete),
-            TodoFilter.Overdue => query.Where(t => t.IsOverdue),
-            _ => query,
-        };
+            UpdateCategoryOptions();
 
-        // Sort by due moment (tasks without a due date go last), or newest created first.
-        query = SelectedSortIndex == 1
-            ? query.OrderByDescending(t => t.CreatedAt).ThenBy(t => t.Id)
-            : query.OrderBy(t => t.DueMoment.HasValue ? 0 : 1)
-                .ThenBy(t => t.DueMoment ?? DateTime.MaxValue)
-                .ThenBy(t => t.CreatedAt);
+            var total = _allTodos.Count;
+            var completed = _allTodos.Count(t => t.IsComplete);
+            var active = total - completed;
 
-        Todos.Clear();
-        foreach (var todo in query)
-            Todos.Add(todo);
+            CompletionProgress = total == 0 ? 0 : (double)completed / total;
 
-        foreach (var chip in Filters)
-            chip.IsSelected = chip.Filter == SelectedFilter;
+            SummaryText = total == 0
+                ? "No tasks yet"
+                : active == 0
+                    ? (total == 1 ? "1 task · all done" : $"{total} tasks · all done")
+                    : $"{active} task{(active == 1 ? string.Empty : "s")} remaining · {completed} completed";
 
-        if (Todos.Count == 0)
-        {
-            (EmptyTitle, EmptyMessage) = SelectedFilter switch
+            IEnumerable<TodoItem> query = _allTodos;
+
+            var search = SearchText?.Trim();
+            if (!string.IsNullOrEmpty(search))
             {
-                TodoFilter.Active => ("No active tasks", "Everything is done. Enjoy your day!"),
-                TodoFilter.Completed => ("No completed tasks", "Finish a task and it will show up here."),
-                TodoFilter.Overdue => ("No overdue tasks", "You're all caught up."),
-                _ => ("No tasks yet", "Tap '+ Add Task' to create your first task."),
+                query = query.Where(t =>
+                    ContainsIgnoreCase(t.Title, search) ||
+                    ContainsIgnoreCase(t.Description, search) ||
+                    ContainsIgnoreCase(t.Category, search));
+            }
+
+            var selectedCategory = string.IsNullOrWhiteSpace(SelectedCategory) ? "All" : SelectedCategory;
+            if (!string.Equals(selectedCategory, "All", StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.Where(t =>
+                    string.Equals(t.Category?.Trim(), selectedCategory, StringComparison.OrdinalIgnoreCase));
+            }
+
+            query = SelectedFilter switch
+            {
+                TodoFilter.Active => query.Where(t => !t.IsComplete),
+                TodoFilter.Completed => query.Where(t => t.IsComplete),
+                TodoFilter.Overdue => query.Where(t => t.IsOverdue),
+                _ => query,
             };
+
+            query = SelectedSortIndex switch
+            {
+                1 => query.OrderByDescending(t => t.CreatedAt).ThenBy(t => t.Id),
+                2 => query.OrderByDescending(t => (int)t.Priority)
+                    .ThenBy(t => t.DueMoment.HasValue ? 0 : 1)
+                    .ThenBy(t => t.DueMoment ?? DateTime.MaxValue)
+                    .ThenBy(t => t.CreatedAt),
+                _ => query.OrderBy(t => t.DueMoment.HasValue ? 0 : 1)
+                    .ThenBy(t => t.DueMoment ?? DateTime.MaxValue)
+                    .ThenBy(t => t.CreatedAt),
+            };
+
+            Todos.Clear();
+            foreach (var todo in query)
+                Todos.Add(todo);
+
+            foreach (var chip in Filters)
+                chip.IsSelected = chip.Filter == SelectedFilter;
+
+            if (Todos.Count == 0)
+            {
+                if (!string.IsNullOrEmpty(search))
+                {
+                    (EmptyTitle, EmptyMessage) = ("No matching tasks", $"Nothing matches \"{search}\" in this view.");
+                }
+                else if (!string.Equals(selectedCategory, "All", StringComparison.OrdinalIgnoreCase))
+                {
+                    (EmptyTitle, EmptyMessage) = ("No tasks in this category", $"No tasks found in {selectedCategory} for this view.");
+                }
+                else
+                {
+                    (EmptyTitle, EmptyMessage) = SelectedFilter switch
+                    {
+                        TodoFilter.Active => ("No active tasks", "Everything is done. Enjoy your day!"),
+                        TodoFilter.Completed => ("No completed tasks", "Finish a task and it will show up here."),
+                        TodoFilter.Overdue => ("No overdue tasks", "You're all caught up."),
+                        _ => ("No tasks yet", "Tap '+ Add Task' to create your first task."),
+                    };
+                }
+            }
+
+            IsEmpty = Todos.Count == 0;
+        }
+        finally
+        {
+            _isApplyingView = false;
+        }
+    }
+
+    private bool _isApplyingView;
+
+    private void UpdateCategoryOptions()
+    {
+        var options = new List<string> { "All", "General", "School", "Work", "Personal" };
+        foreach (var todo in _allTodos)
+        {
+            var category = todo.Category?.Trim();
+            if (!string.IsNullOrEmpty(category) &&
+                !options.Contains(category, StringComparer.OrdinalIgnoreCase))
+            {
+                options.Add(category);
+            }
         }
 
-        IsEmpty = Todos.Count == 0;
+        var updated = options.ToArray();
+        if (!CategoryOptions.SequenceEqual(updated, StringComparer.Ordinal))
+        {
+            CategoryOptions = updated;
+            OnPropertyChanged(nameof(CategoryOptions));
+        }
+
+        if (!CategoryOptions.Contains(SelectedCategory ?? "All", StringComparer.OrdinalIgnoreCase))
+            SelectedCategory = "All";
     }
+
+    private static bool ContainsIgnoreCase(string? source, string value) =>
+        !string.IsNullOrEmpty(source) && source.Contains(value, StringComparison.OrdinalIgnoreCase);
 }
