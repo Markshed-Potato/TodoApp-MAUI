@@ -114,6 +114,8 @@ jobs:
     name: Build iOS (Simulator, unsigned)
     runs-on: macos-26-intel
     continue-on-error: true
+    outputs:
+      ios_artifact: ${{ steps.ios-artifact.outputs.uploaded }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -199,10 +201,14 @@ jobs:
           path: MauiTodoApp-iOS-Simulator.zip
           if-no-files-found: error
 
+      - name: Mark iOS artifact uploaded
+        id: ios-artifact
+        run: echo "uploaded=true" >> "$GITHUB_OUTPUT"
+
   attach-ios-asset:
     name: Attach iOS Simulator asset to release
     needs: [build-ios]
-    if: ${{ needs.build-ios.result == 'success' }}
+    if: ${{ needs.build-ios.outputs.ios_artifact == 'true' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -220,7 +226,7 @@ jobs:
         with:
           tag_name: ${{ env.RELEASE_TAG }}
           target_commitish: ${{ github.sha }}
-          name: My Tasks ${{ env.RELEASE_TAG }}
+          name: TO DO ${{ env.RELEASE_TAG }}
           files: dist/MauiTodoApp-iOS-Simulator.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -257,7 +263,7 @@ jobs:
         with:
           tag_name: ${{ env.RELEASE_TAG }}
           target_commitish: ${{ github.sha }}
-          name: My Tasks ${{ env.RELEASE_TAG }}
+          name: TO DO ${{ env.RELEASE_TAG }}
           generate_release_notes: true
           files: dist/*
         env:
